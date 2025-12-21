@@ -1,0 +1,14 @@
+{
+  "name": "adobe-podcast-extension",
+  "version": "1.0.0",
+  "description": "Chrome extension for automating Adobe Podcast Enhance workflow",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "auth:setup": "node tests/auth.setup.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}

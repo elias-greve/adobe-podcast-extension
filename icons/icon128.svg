@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Background -->
+  <rect width="128" height="128" rx="20" fill="#8b5cf6"/>
+
+  <!-- Speed lines (left side) -->
+  <rect x="16" y="38" width="20" height="4" rx="2" fill="white" opacity="0.6"/>
+  <rect x="12" y="50" width="20" height="4" rx="2" fill="white" opacity="0.4"/>
+  <rect x="16" y="62" width="20" height="4" rx="2" fill="white" opacity="0.6"/>
+  <rect x="12" y="74" width="20" height="4" rx="2" fill="white" opacity="0.4"/>
+  <rect x="16" y="86" width="20" height="4" rx="2" fill="white" opacity="0.6"/>
+
+  <!-- Main star (center) -->
+  <path d="M64 24 L68 54 L98 58 L68 62 L64 92 L60 62 L30 58 L60 54 Z" fill="white"/>
+
+  <!-- Sparkle top-right -->
+  <path d="M96 20 L98 28 L106 30 L98 32 L96 40 L94 32 L86 30 L94 28 Z" fill="white" opacity="0.9"/>
+
+  <!-- Sparkle bottom-right -->
+  <path d="M100 80 L102 86 L108 88 L102 90 L100 96 L98 90 L92 88 L98 86 Z" fill="white" opacity="0.8"/>
+
+  <!-- Small sparkle dots -->
+  <circle cx="80" cy="44" r="3" fill="white" opacity="0.7"/>
+  <circle cx="48" cy="36" r="2" fill="white" opacity="0.6"/>
+  <circle cx="88" cy="72" r="2.5" fill="white" opacity="0.7"/>
+  <circle cx="44" cy="84" r="2" fill="white" opacity="0.5"/>
+  <circle cx="108" cy="56" r="2" fill="white" opacity="0.6"/>
+
+  <!-- Tiny sparkle bottom-left -->
+  <path d="M36 100 L37 104 L41 105 L37 106 L36 110 L35 106 L31 105 L35 104 Z" fill="white" opacity="0.7"/>
+</svg>

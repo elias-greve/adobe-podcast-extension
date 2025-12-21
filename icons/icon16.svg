@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Background -->
+  <rect width="16" height="16" rx="3" fill="#8b5cf6"/>
+
+  <!-- Speed lines -->
+  <rect x="2" y="5" width="3" height="1" rx="0.5" fill="white" opacity="0.6"/>
+  <rect x="2" y="8" width="3" height="1" rx="0.5" fill="white" opacity="0.5"/>
+  <rect x="2" y="11" width="3" height="1" rx="0.5" fill="white" opacity="0.6"/>
+
+  <!-- Main star (simplified) -->
+  <path d="M8 3 L9 7 L13 8 L9 9 L8 13 L7 9 L3 8 L7 7 Z" fill="white"/>
+
+  <!-- Tiny sparkle -->
+  <circle cx="12" cy="4" r="1" fill="white" opacity="0.8"/>
+</svg>
