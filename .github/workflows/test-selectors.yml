@@ -38,7 +38,7 @@ jobs:
           echo '${{ secrets.PLAYWRIGHT_AUTH_STATE }}' > .auth/state.json
 
       - name: Run selector tests
-        run: npm test
+        run: xvfb-run --auto-servernum npm test
         env:
           PLAYWRIGHT_AUTH_STATE: ${{ secrets.PLAYWRIGHT_AUTH_STATE }}
 

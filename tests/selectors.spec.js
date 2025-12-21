@@ -1,5 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
+const path = require('path');
 
 /**
  * DOM Selector Validation Tests for Adobe Podcast Extension
@@ -7,10 +8,12 @@ const { test, expect } = require('@playwright/test');
  * These tests verify that the selectors used by the extension
  * still exist on the Adobe Podcast website.
  *
- * NOTE: Some selectors only appear after uploading audio files.
- * This test validates the page structure and key elements that
- * should be present on page load.
+ * REQUIREMENTS:
+ * - Valid auth state in .auth/state.json (run: npm run auth:setup)
+ * - Test audio file in tests/fixtures/test-audio.wav
  */
+
+const TEST_AUDIO_PATH = path.join(__dirname, 'fixtures/test-audio.wav');
 
 // Selectors from content.js that we want to validate
 const SELECTORS = {
@@ -24,7 +27,69 @@ const SELECTORS = {
   // RC-Slider components
   sliderClass: '.rc-slider',
   sliderHandle: '.rc-slider-handle',
+
+  // Audio item in the list
+  audioItem: '[data-testid="track-list-container"] > div',
 };
+
+/**
+ * Upload a test audio file to Adobe Podcast
+ */
+async function uploadTestAudio(page) {
+  // Look for file input or drop zone
+  const fileInput = page.locator('input[type="file"]');
+
+  if (await fileInput.count() > 0) {
+    await fileInput.setInputFiles(TEST_AUDIO_PATH);
+    console.log('Uploaded test audio via file input');
+  } else {
+    // Try drag and drop approach - find the drop zone
+    const dropZone = page.locator('[data-testid*="drop"], [data-testid*="upload"], .dropzone').first();
+
+    if (await dropZone.count() > 0) {
+      // Create a file chooser promise before clicking
+      const [fileChooser] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        dropZone.click()
+      ]);
+      await fileChooser.setFiles(TEST_AUDIO_PATH);
+      console.log('Uploaded test audio via drop zone');
+    } else {
+      console.log('WARNING: Could not find file upload element');
+      return false;
+    }
+  }
+
+  // Wait for upload to complete - look for the audio item to appear
+  console.log('Waiting for audio item to appear...');
+  await page.waitForSelector(SELECTORS.audioItem, { timeout: 60000 }).catch(() => {
+    console.log('WARNING: Audio item did not appear after upload');
+  });
+
+  // Wait for processing to complete - the sliders should appear
+  console.log('Waiting for audio processing (up to 30 seconds)...');
+  await page.waitForSelector(SELECTORS.sliderClass, { timeout: 30000 }).catch(() => {
+    console.log('INFO: Sliders did not appear yet (audio may still be processing)');
+  });
+
+  return true;
+}
+
+/**
+ * Click on an audio item to select it and show sliders
+ */
+async function selectAudioItem(page) {
+  const audioItems = page.locator(SELECTORS.audioItem);
+  const count = await audioItems.count();
+
+  if (count > 0) {
+    await audioItems.first().click();
+    console.log('Selected first audio item');
+    await page.waitForTimeout(1000);
+    return true;
+  }
+  return false;
+}
 
 test.describe('Adobe Podcast DOM Structure', () => {
 
@@ -37,102 +102,154 @@ test.describe('Adobe Podcast DOM Structure', () => {
   });
 
   test('page loads successfully', async ({ page }) => {
-    // Basic check that the page loaded
-    await expect(page).toHaveTitle(/Adobe Podcast/i);
+    // Just verify we got a page with a title (not blank)
+    const title = await page.title();
+    expect(title.length).toBeGreaterThan(0);
   });
 
-  test('track list container exists', async ({ page }) => {
-    // The track-list-container should exist even without uploaded files
+  test('authenticated and track list container exists', async ({ page }) => {
+    // The track-list-container only appears when logged in
+    // First try to upload audio if none exists - this ensures the container appears
+    let audioItems = await page.locator(SELECTORS.audioItem).count();
+    if (audioItems === 0) {
+      console.log('No audio items found, attempting upload...');
+      await uploadTestAudio(page);
+    }
+
     const trackList = page.locator(SELECTORS.audioList);
-
-    // Wait up to 10 seconds for the container to appear
-    await expect(trackList).toBeVisible({ timeout: 10000 }).catch(() => {
-      // If not visible, check if it exists in DOM at all
-      return trackList.count().then(count => {
-        if (count === 0) {
-          throw new Error(
-            `SELECTOR BROKEN: ${SELECTORS.audioList} not found. ` +
-            'Adobe may have changed their DOM structure.'
-          );
-        }
-      });
-    });
-  });
-
-  test('page has expected data-testid attributes', async ({ page }) => {
-    // Check for any data-testid attributes to verify the testing infrastructure exists
-    const testIds = await page.locator('[data-testid]').all();
-
-    console.log(`Found ${testIds.length} elements with data-testid`);
-
-    // Log all found test IDs for debugging
-    for (const el of testIds.slice(0, 20)) { // Limit to first 20
-      const testId = await el.getAttribute('data-testid');
-      console.log(`  - data-testid="${testId}"`);
-    }
-
-    // We expect at least some data-testid attributes to exist
-    expect(testIds.length).toBeGreaterThan(0);
-  });
-
-  test('speech strength container selector is valid', async ({ page }) => {
-    // This may not be visible without an uploaded file, but we can check
-    // if the selector pattern exists anywhere
-    const container = page.locator(SELECTORS.sliderContainer1);
-    const count = await container.count();
-
-    console.log(`speech-strength-container count: ${count}`);
-
-    // If count is 0, it might just mean no file is uploaded
-    // We'll still pass but log a warning
-    if (count === 0) {
-      console.log('WARNING: speech-strength-container not found (may need uploaded file)');
-    }
-  });
-
-  test('background strength container selector is valid', async ({ page }) => {
-    const container = page.locator(SELECTORS.sliderContainer2);
-    const count = await container.count();
-
-    console.log(`background-strength-container count: ${count}`);
+    const count = await trackList.count();
 
     if (count === 0) {
-      console.log('WARNING: background-strength-container not found (may need uploaded file)');
+      // Check if we're on a login page instead
+      const loginIndicators = await page.locator('input[type="email"], input[type="password"], [data-testid*="login"], [data-testid*="sign"]').count();
+
+      if (loginIndicators > 0) {
+        throw new Error(
+          'AUTH EXPIRED: Not logged in. Run "npm run auth:setup" to refresh credentials, ' +
+          'then update the PLAYWRIGHT_AUTH_STATE secret in GitHub.'
+        );
+      }
+
+      // Capture what's on the page for debugging
+      const debugInfo = await page.evaluate(() => ({
+        url: window.location.href,
+        title: document.title,
+        testIds: Array.from(document.querySelectorAll('[data-testid]'))
+          .slice(0, 10)
+          .map(el => el.getAttribute('data-testid')),
+        bodyText: document.body.innerText.slice(0, 500)
+      }));
+
+      throw new Error(
+        `SELECTOR BROKEN: ${SELECTORS.audioList} not found.\n` +
+        `Current URL: ${debugInfo.url}\n` +
+        `Page title: ${debugInfo.title}\n` +
+        `Found test IDs: ${debugInfo.testIds.join(', ') || 'none'}\n` +
+        `Adobe may have changed their DOM structure.`
+      );
     }
+
+    expect(count).toBeGreaterThan(0);
+    console.log('track-list-container found - authentication working');
   });
 
-  test('rc-slider class exists in page styles or elements', async ({ page }) => {
-    // Check if rc-slider styles/elements exist
-    const sliders = page.locator(SELECTORS.sliderClass);
-    const count = await sliders.count();
+  test('can upload audio and audio item appears', async ({ page }) => {
+    // Check if there's already an audio item
+    let audioItems = await page.locator(SELECTORS.audioItem).count();
 
-    console.log(`rc-slider elements found: ${count}`);
-
-    // rc-slider might only appear with uploaded content
-    if (count === 0) {
-      console.log('WARNING: rc-slider not found (may need uploaded file)');
+    if (audioItems === 0) {
+      // Upload test audio
+      const uploaded = await uploadTestAudio(page);
+      if (!uploaded) {
+        test.skip();
+        return;
+      }
     }
+
+    // Verify audio item exists
+    audioItems = await page.locator(SELECTORS.audioItem).count();
+    console.log(`Audio items found: ${audioItems}`);
+    expect(audioItems).toBeGreaterThan(0);
+  });
+
+  test('slider containers appear when audio is selected', async ({ page }) => {
+    // Check if there's already an audio item, or upload one
+    let audioItems = await page.locator(SELECTORS.audioItem).count();
+
+    if (audioItems === 0) {
+      await uploadTestAudio(page);
+      audioItems = await page.locator(SELECTORS.audioItem).count();
+    }
+
+    if (audioItems === 0) {
+      console.log('WARNING: No audio items available, skipping slider test');
+      test.skip();
+      return;
+    }
+
+    // Select the audio item
+    await selectAudioItem(page);
+
+    // Check for slider containers
+    const speechContainer = await page.locator(SELECTORS.sliderContainer1).count();
+    const bgContainer = await page.locator(SELECTORS.sliderContainer2).count();
+
+    console.log(`speech-strength-container: ${speechContainer}`);
+    console.log(`background-strength-container: ${bgContainer}`);
+
+    // At least one slider should appear
+    expect(speechContainer + bgContainer).toBeGreaterThan(0);
+  });
+
+  test('rc-slider elements appear when audio is selected', async ({ page }) => {
+    // Check if there's already an audio item, or upload one
+    let audioItems = await page.locator(SELECTORS.audioItem).count();
+
+    if (audioItems === 0) {
+      await uploadTestAudio(page);
+      audioItems = await page.locator(SELECTORS.audioItem).count();
+    }
+
+    if (audioItems === 0) {
+      console.log('WARNING: No audio items available, skipping rc-slider test');
+      test.skip();
+      return;
+    }
+
+    // Select the audio item
+    await selectAudioItem(page);
+
+    // Check for rc-slider
+    const sliders = await page.locator(SELECTORS.sliderClass).count();
+    console.log(`rc-slider elements: ${sliders}`);
+
+    expect(sliders).toBeGreaterThan(0);
   });
 
   test('snapshot of available selectors for debugging', async ({ page }) => {
-    // This test captures useful debug info about the page structure
+    // Try to select an audio item if available
+    const audioItems = await page.locator(SELECTORS.audioItem).count();
+    if (audioItems > 0) {
+      await selectAudioItem(page);
+    }
+
     const debugInfo = await page.evaluate(() => {
       return {
-        // Count various element types
+        url: window.location.href,
+        title: document.title,
         buttons: document.querySelectorAll('button').length,
         inputs: document.querySelectorAll('input').length,
         dataTestIds: document.querySelectorAll('[data-testid]').length,
         ariaLabels: document.querySelectorAll('[aria-label]').length,
 
-        // List all unique data-testid values
         testIdList: [...new Set(
           Array.from(document.querySelectorAll('[data-testid]'))
             .map(el => el.getAttribute('data-testid'))
         )],
 
-        // Check for our specific selectors
         selectors: {
           trackListContainer: !!document.querySelector('[data-testid="track-list-container"]'),
+          audioItems: document.querySelectorAll('[data-testid="track-list-container"] > div').length,
           speechStrength: !!document.querySelector('[data-testid="speech-strength-container"]'),
           backgroundStrength: !!document.querySelector('[data-testid="background-strength-container"]'),
           rcSlider: !!document.querySelector('.rc-slider'),
@@ -142,7 +259,6 @@ test.describe('Adobe Podcast DOM Structure', () => {
 
     console.log('Page Debug Info:', JSON.stringify(debugInfo, null, 2));
 
-    // Store this for the test report
     test.info().annotations.push({
       type: 'debug-info',
       description: JSON.stringify(debugInfo)

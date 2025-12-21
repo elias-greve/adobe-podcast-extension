@@ -1,5 +1,5 @@
 // @ts-check
-const { defineConfig } = require('@playwright/test');
+const { defineConfig, devices } = require('@playwright/test');
 const path = require('path');
 
 const authFile = path.join(__dirname, '.auth/state.json');
@@ -25,7 +25,16 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { browserName: 'chromium' },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Run in headed mode to avoid headless detection
+        headless: false,
+        launchOptions: {
+          args: [
+            '--disable-blink-features=AutomationControlled',
+          ],
+        },
+      },
     },
   ],
 });
