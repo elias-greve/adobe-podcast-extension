@@ -2,7 +2,7 @@
 
 A Chrome extension for batch processing audio files on Adobe Podcast Enhance.
 
-**No APIs. No magic. Just automated clicks.**
+**No APIs. No magic. Just DOM automation.**
 
 ![Extension UI](screenshot.jpg)
 
@@ -10,11 +10,11 @@ A Chrome extension for batch processing audio files on Adobe Podcast Enhance.
 
 ## What it does
 
-Adobe Podcast Enhance is great, but processing many files manually is tedious. This extension automates the repetitive clicking:
+Adobe Podcast Enhance is great, but processing many files manually is tedious. This extension automates the repetitive workflow:
 
 1. Select file → Adjust sliders → Download → Delete → Repeat
 
-It finds DOM elements on the page and clicks them for you. That's it.
+It finds DOM elements on the page and dispatches synthetic events to control them programmatically. That's it.
 
 ---
 
