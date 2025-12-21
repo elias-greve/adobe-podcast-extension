@@ -4,7 +4,7 @@ A Chrome extension for batch processing audio files on Adobe Podcast Enhance.
 
 **No APIs. No magic. Just DOM automation.**
 
-![Extension UI](screenshot.jpg)
+<img src="screenshot.jpg" alt="Extension UI" width="400">
 
 ---
 
