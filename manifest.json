@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Adobe Podcast Automator",
   "version": "1.0.0",
-  "description": "Automate the Adobe Podcast Enhance workflow with configurable settings for batch download.",
+  "description": "Automate the Adobe Podcast Enhance workflow with configurable settings for batch download. Tabs permission is used to track downloads across tabs—no browsing history is collected.",
   "permissions": ["activeTab", "storage", "downloads", "tabs"],
   "host_permissions": ["https://podcast.adobe.com/*"],
   "action": {

@@ -37,6 +37,16 @@ Use at your own risk. Automating web interfaces may violate the site's Terms of 
 
 ---
 
+## Permissions
+
+**"Read your browsing history" (tabs)**
+This extension needs to track the Adobe Podcast tab during batch processing. When downloads trigger new tabs to open, the extension must maintain its connection to the original tab to continue processing. This extension does not read, store, or transmit any browsing history.
+
+**"Manage your downloads" (downloads)**
+Required to detect when each enhanced audio file finishes downloading, so the extension can automatically proceed to the next file. The extension does not initiate downloads—it only monitors completion status.
+
+---
+
 ## License
 
 MIT - see [LICENSE](LICENSE)
