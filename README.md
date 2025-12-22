@@ -1,5 +1,8 @@
 # Adobe Podcast Automator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Test DOM Selectors](https://github.com/elias-greve/adobe-podcast-extension/actions/workflows/test-selectors.yml/badge.svg)](https://github.com/elias-greve/adobe-podcast-extension/actions/workflows/test-selectors.yml)
+
 A Chrome extension for batch processing audio files on Adobe Podcast Enhance.
 
 **No APIs. No magic. Just DOM automation.**
