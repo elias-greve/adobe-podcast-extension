@@ -16,6 +16,10 @@ const logContainer = document.getElementById('log');
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
+  // Display version from manifest
+  const manifest = chrome.runtime.getManifest();
+  document.getElementById('version').textContent = 'v' + manifest.version;
+
   // Load saved settings
   const saved = await chrome.storage.local.get(['slider1', 'slider2']);
   if (saved.slider1 !== undefined) {

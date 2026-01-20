@@ -205,32 +205,27 @@ function selectNext() {
   return { success: true, index: currentItemIndex, total: audioItems.length };
 }
 
-// Set RC-Slider value by simulating drag
+// Set RC-Slider value by simulating a click on the rail at the target position
 function setRcSliderValue(sliderContainer, percentage) {
   if (!sliderContainer) return false;
 
-  const rail = sliderContainer.querySelector('.rc-slider-rail') || sliderContainer;
-  const handle = sliderContainer.querySelector('.rc-slider-handle');
-
-  if (!handle) {
-    console.log('[Automation] No slider handle found');
+  const rail = sliderContainer.querySelector('.rc-slider-rail');
+  if (!rail) {
+    console.log('[Automation] No slider rail found');
     return false;
   }
 
-  const rect = rail.getBoundingClientRect();
-  const targetX = rect.left + (rect.width * percentage / 100);
-  const targetY = rect.top + rect.height / 2;
+  const railRect = rail.getBoundingClientRect();
 
-  // Simulate mouse events for drag
+  // RC-Slider calculates percentage directly from click position on the rail
+  // clickX relative to rail left / rail width = percentage
+  // So: targetX = railRect.left + (railRect.width * percentage / 100)
+  const targetX = railRect.left + (railRect.width * percentage / 100);
+  const targetY = railRect.top + railRect.height / 2;
+
+  // Simulate a click directly on the rail at the target position
+  // RC-Slider listens for mousedown on the slider container and calculates value from position
   const mousedown = new MouseEvent('mousedown', {
-    bubbles: true,
-    cancelable: true,
-    clientX: handle.getBoundingClientRect().left,
-    clientY: handle.getBoundingClientRect().top,
-    view: window
-  });
-
-  const mousemove = new MouseEvent('mousemove', {
     bubbles: true,
     cancelable: true,
     clientX: targetX,
@@ -246,11 +241,11 @@ function setRcSliderValue(sliderContainer, percentage) {
     view: window
   });
 
-  handle.dispatchEvent(mousedown);
-  document.dispatchEvent(mousemove);
-  document.dispatchEvent(mouseup);
+  // Dispatch to the slider container (RC-Slider listens at container level)
+  sliderContainer.dispatchEvent(mousedown);
+  sliderContainer.dispatchEvent(mouseup);
 
-  console.log(`[Automation] Set slider to ${percentage}%`);
+  console.log(`[Automation] Set slider to ${percentage}% (targetX: ${targetX}, railLeft: ${railRect.left}, railWidth: ${railRect.width})`);
   return true;
 }
 

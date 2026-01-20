@@ -567,7 +567,9 @@ body {
 
 /* Footer */
 .footer {
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 4px 0;
 }
 
@@ -575,4 +577,11 @@ body {
   font-size: 10px;
   color: var(--text-muted);
   font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.footer-version {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'Monaco', 'Menlo', monospace;
+  opacity: 0.7;
 }
