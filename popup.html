@@ -1,94 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adobe Podcast Automation</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <div class="container">
-    <header class="header">
-      <div class="logo">
-        <span class="logo-icon">✨</span>
-        <span class="logo-text">Enhance</span>
-      </div>
-      <div id="status-badge" class="status-badge status-idle">
-        <span class="status-dot"></span>
-        <span id="status-text">Ready</span>
-      </div>
-    </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adobe Podcast Automation</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="logo">
+          <span class="logo-icon">✨</span>
+          <span class="logo-text">Enhance</span>
+        </div>
+        <div id="status-badge" class="status-badge status-idle">
+          <span class="status-dot"></span>
+          <span id="status-text">Ready</span>
+        </div>
+      </header>
 
-    <div class="card audio-card">
-      <div class="audio-info">
-        <span class="audio-label">Audio files detected</span>
-        <span id="audio-count" class="audio-number">-</span>
+      <div class="card audio-card">
+        <div class="audio-info">
+          <span class="audio-label">Audio files detected</span>
+          <span id="audio-count" class="audio-number">-</span>
+        </div>
+        <button id="btn-scan" class="btn btn-ghost btn-sm">
+          <span class="btn-icon">↻</span> Refresh
+        </button>
       </div>
-      <button id="btn-scan" class="btn btn-ghost btn-sm">
-        <span class="btn-icon">↻</span> Refresh
-      </button>
+
+      <div class="card settings-card">
+        <div class="card-header">
+          <span class="card-icon">⚙</span>
+          <span>Enhancement Settings</span>
+          <button
+            id="btn-get-values"
+            class="btn btn-ghost btn-sm"
+            style="margin-left: auto"
+          >
+            <span class="btn-icon">↓</span> Get Values
+          </button>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Speech</span>
+            <span id="slider1-value" class="slider-value">40%</span>
+          </div>
+          <div class="slider-track">
+            <input type="range" id="slider1" min="0" max="100" value="40" />
+          </div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Music</span>
+            <span id="slider3-value" class="slider-value">50%</span>
+          </div>
+          <div class="slider-track">
+            <input type="range" id="slider3" min="0" max="100" value="50" />
+          </div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-label">Background</span>
+            <span id="slider2-value" class="slider-value">40%</span>
+          </div>
+          <div class="slider-track">
+            <input type="range" id="slider2" min="0" max="100" value="40" />
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-main">
+        <button id="btn-process-all" class="btn btn-primary btn-lg">
+          <span class="btn-icon">▶</span> Process All
+        </button>
+        <button id="btn-stop" class="btn btn-danger btn-lg" disabled>
+          <span class="btn-icon">■</span> Stop
+        </button>
+      </div>
+
+      <details class="manual-section">
+        <summary class="manual-toggle">
+          <span class="toggle-icon">⚡</span> Manual Controls
+        </summary>
+        <div class="manual-actions">
+          <button id="btn-process" class="btn btn-outline">Process Next</button>
+          <button id="btn-download" class="btn btn-outline" disabled>
+            Download
+          </button>
+          <button
+            id="btn-delete"
+            class="btn btn-outline btn-outline-danger"
+            disabled
+          >
+            Delete
+          </button>
+        </div>
+      </details>
+
+      <div class="console-section">
+        <div class="console-header">
+          <span class="console-icon">></span>
+          <span class="console-title">Console</span>
+          <span class="console-blink">_</span>
+        </div>
+        <div id="log" class="console-log"></div>
+      </div>
+
+      <footer class="footer">
+        <span class="footer-hint">podcast.adobe.com/enhance</span>
+        <span id="version" class="footer-version"></span>
+      </footer>
     </div>
 
-    <div class="card settings-card">
-      <div class="card-header">
-        <span class="card-icon">⚙</span>
-        <span>Enhancement Settings</span>
-      </div>
-      <div class="slider-group">
-        <div class="slider-header">
-          <span class="slider-label">Speech</span>
-          <span id="slider1-value" class="slider-value">40%</span>
-        </div>
-        <div class="slider-track">
-          <input type="range" id="slider1" min="0" max="100" value="40">
-        </div>
-      </div>
-      <div class="slider-group">
-        <div class="slider-header">
-          <span class="slider-label">Background</span>
-          <span id="slider2-value" class="slider-value">40%</span>
-        </div>
-        <div class="slider-track">
-          <input type="range" id="slider2" min="0" max="100" value="40">
-        </div>
-      </div>
-    </div>
-
-    <div class="actions-main">
-      <button id="btn-process-all" class="btn btn-primary btn-lg">
-        <span class="btn-icon">▶</span> Process All
-      </button>
-      <button id="btn-stop" class="btn btn-danger btn-lg" disabled>
-        <span class="btn-icon">■</span> Stop
-      </button>
-    </div>
-
-    <details class="manual-section">
-      <summary class="manual-toggle">
-        <span class="toggle-icon">⚡</span> Manual Controls
-      </summary>
-      <div class="manual-actions">
-        <button id="btn-process" class="btn btn-outline">Process Next</button>
-        <button id="btn-download" class="btn btn-outline" disabled>Download</button>
-        <button id="btn-delete" class="btn btn-outline btn-outline-danger" disabled>Delete</button>
-      </div>
-    </details>
-
-    <div class="console-section">
-      <div class="console-header">
-        <span class="console-icon">></span>
-        <span class="console-title">Console</span>
-        <span class="console-blink">_</span>
-      </div>
-      <div id="log" class="console-log"></div>
-    </div>
-
-    <footer class="footer">
-      <span class="footer-hint">podcast.adobe.com/enhance</span>
-      <span id="version" class="footer-version"></span>
-    </footer>
-  </div>
-
-  <script src="popup.js"></script>
-</body>
+    <script src="popup.js"></script>
+  </body>
 </html>

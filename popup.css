@@ -29,7 +29,12 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   font-size: 14px;
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -64,8 +69,15 @@ body {
 }
 
 @keyframes sparkle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
 }
 
 .logo-text {
@@ -116,8 +128,15 @@ body {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
 }
 
 .status-success {
@@ -241,7 +260,13 @@ body {
   height: 6px;
   -webkit-appearance: none;
   appearance: none;
-  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--progress, 40%), #e5e7eb var(--progress, 40%), #e5e7eb 100%);
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--progress, 40%),
+    #e5e7eb var(--progress, 40%),
+    #e5e7eb 100%
+  );
   border-radius: 4px;
   outline: none;
   cursor: pointer;
@@ -456,7 +481,7 @@ body {
 
 .console-icon {
   color: #10b981;
-  font-family: 'Monaco', 'Menlo', monospace;
+  font-family: "Monaco", "Menlo", monospace;
   font-weight: 700;
 }
 
@@ -470,20 +495,25 @@ body {
 
 .console-blink {
   color: #10b981;
-  font-family: 'Monaco', 'Menlo', monospace;
+  font-family: "Monaco", "Menlo", monospace;
   animation: blink 1s step-end infinite;
   margin-left: auto;
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 .console-log {
   max-height: 100px;
   overflow-y: auto;
-  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-family: "Monaco", "Menlo", "Consolas", monospace;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -576,12 +606,12 @@ body {
 .footer-hint {
   font-size: 10px;
   color: var(--text-muted);
-  font-family: 'Monaco', 'Menlo', monospace;
+  font-family: "Monaco", "Menlo", monospace;
 }
 
 .footer-version {
   font-size: 10px;
   color: var(--text-muted);
-  font-family: 'Monaco', 'Menlo', monospace;
+  font-family: "Monaco", "Menlo", monospace;
   opacity: 0.7;
 }

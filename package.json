@@ -10,6 +10,7 @@
     "auth:setup": "node tests/auth.setup.js"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0"
+    "@playwright/test": "^1.40.0",
+    "prettier": "^3.8.1"
   }
 }
