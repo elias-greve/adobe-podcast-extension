@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Test DOM Selectors](https://github.com/elias-greve/adobe-podcast-extension/actions/workflows/test-selectors.yml/badge.svg)](https://github.com/elias-greve/adobe-podcast-extension/actions/workflows/test-selectors.yml)
 
-A Chrome extension for batch processing audio files on Adobe Podcast Enhance.
+A browser extension for Chrome and Firefox for batch processing audio files on Adobe Podcast Enhance.
 
 **No APIs. No magic. Just DOM automation.**
 
@@ -23,10 +23,37 @@ It finds DOM elements on the page and dispatches synthetic events to control the
 
 ## Install & Use
 
+### Chrome
+
 1. Clone this repo
 2. Go to `chrome://extensions` → Enable Developer Mode → Load Unpacked
 3. Navigate to [podcast.adobe.com/enhance](https://podcast.adobe.com/enhance)
 4. Upload your files, set your levels, hit **Process All**
+
+### Firefox
+
+1. Clone this repo
+2. Go to `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `manifest.json`
+3. If the extension does nothing on the Adobe page: open `about:addons` → **Adobe Podcast Automator** → **Permissions** and allow access to `podcast.adobe.com`
+4. Navigate to [podcast.adobe.com/enhance](https://podcast.adobe.com/enhance) (reload the tab if it was already open)
+5. Upload your files, set your levels, hit **Process All**
+
+Temporary add-ons are removed when Firefox restarts, so repeat step 2 after each restart.
+
+#### Permanent install (signed)
+
+Firefox only installs signed add-ons permanently. You can sign your own copy for free as an *unlisted* add-on (not published on addons.mozilla.org):
+
+1. Create API credentials in the [AMO Developer Hub](https://addons.mozilla.org/developers/addon/api/key/)
+2. Export them and sign:
+   ```bash
+   export WEB_EXT_API_KEY=...
+   export WEB_EXT_API_SECRET=...
+   npx web-ext sign
+   ```
+3. Install the signed `.xpi` from `web-ext-artifacts/` via `about:addons` → ⚙️ → **Install Add-on From File…**
+
+Each signing needs a new `version` in `manifest.json`.
 
 ---
 
